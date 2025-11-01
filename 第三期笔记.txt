@@ -1,0 +1,9 @@
+ETL
+
+在springAI中有三大主件
+
+DocumentReader / DocunmentTransformer / DocumentWriter
+
+优化RAG很基础的点：文档尽量结构化
+
+
