@@ -50,7 +50,7 @@ class LoveAppTest {
     @Test
     void doChatWithRag() {
         String chatId = UUID.randomUUID().toString();
-        String message = "我另一半好像爱上了另一个人，这个人是在网上认识的，他们有共同的兴趣爱好，平常会一起聊天，谈论价值观之类的话题，我感觉我逐渐被冷落，该怎么办";
+        String message = "已经结婚，我另一半好像爱上了另一个人，这个人是在网上认识的，他们有共同的兴趣爱好，平常会一起聊天，谈论价值观之类的话题，我感觉我逐渐被冷落，该怎么办";
         String answer =  loveApp.doChatWithRag(message, chatId);
         Assertions.assertNotNull(answer);
     }

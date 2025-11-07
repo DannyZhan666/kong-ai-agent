@@ -4,6 +4,8 @@ package com.kong.kongaiagent.app;
 import com.kong.kongaiagent.advisor.MyLoggerAdvisor;
 import com.kong.kongaiagent.advisor.ReReadingAdvisor;
 import com.kong.kongaiagent.chatmemory.FileBasedChatMemory;
+import com.kong.kongaiagent.rag.LoveAppRagCustomAdvisorFactory;
+import com.kong.kongaiagent.rag.QueryRewriter;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -115,16 +117,31 @@ public class LoveApp {
     @Resource
     private VectorStore pgVectorVectorStore;
 
+    @Resource
+    private QueryRewriter queryRewriter;
+
     public String doChatWithRag(String message, String chatId) {
+        // 查询重写
+        String rewrittenMessage = queryRewriter.doQueryRewrite(message);
+        /**
+         * 我另一半好像爱上了另一个人，这个人是在网上认识的，他们有共同的兴趣爱好，平常会一起聊天，谈论价值观之类的话题，我感觉我逐渐被冷落，该怎么办
+         * ->
+         * 如何应对伴侣因网络关系而情感疏远的问题
+         */
         ChatResponse chatResponse = chatClient
                 .prompt() // 开始构建请求
-                .user(message) // 用户信息
+                .user(rewrittenMessage) // 用户信息
                 .advisors(spec -> spec.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
                         .param(CHAT_MEMORY_CONVERSATION_ID_KEY, 10)) // 指定对话 ID，开启多轮对话记忆
 //                .advisors(new MyLoggerAdvisor()) // 添加日志记录 Advisor
 //                .advisors(new QuestionAnswerAdvisor(loveAppVectorStore)) // 添加问答增强 Advisor -- 查询增强
 //                .advisors(loveAppRagCloudAdvisor) // 添加问答增强 Advisor -- 云知识库
-                .advisors(new QuestionAnswerAdvisor(pgVectorVectorStore))
+//                .advisors(new QuestionAnswerAdvisor(pgVectorVectorStore))
+                .advisors(
+                        LoveAppRagCustomAdvisorFactory.createLoveAppRagCusotomAdvisor(
+                                loveAppVectorStore, "单身"
+                        ) // 添加自定义问答增强 Advisor -- 基于状态过滤
+                )
                 .call() // 执行调用
                 .chatResponse(); // 获取响应结果
         String content = chatResponse.getResult().getOutput().getText();
